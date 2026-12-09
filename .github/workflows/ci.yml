@@ -10,20 +10,23 @@ jobs:
  test:
     name: Lint et tests
     runs-on: ubuntu-latest # machine virtuelle neuve fournie par GitHub
+    strategy:
+        matrix:
+            python-version: ['3.11', '3.12']
     steps:
         - name: Récupérer le code
           uses: actions/checkout@v4 # clone le dépôt dans la machine virtuelle
-        - name: Installer Python 3.11
+        - name: Installer Python ${{ matrix.python-version }}
           uses: actions/setup-python@v5
           with:
-            python-version: '3.11' # entre guillemets ! (sinon 3.10 serait lu 3.1)
+            python-version: ${{ matrix.python-version }}
             cache: pip # réutilise les paquets d'une exécution à l'autre
         - name: Installer les dépendances
           run: pip install -r requirements.txt
         - name: Analyse statique (flake8)
           run: flake8 app/ tests/ --max-line-length=120
         - name: Tests unitaires et d'intégration
-          run: pytest tests/ -v --cov=app --cov-report=term-missing
+          run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=80
  # ---------------------------------------------------------------- job 2 : déploiement continu 
  deploy:
     name: Déploiement staging
