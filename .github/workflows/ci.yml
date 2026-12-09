@@ -1,12 +1,40 @@
-name: CI
-on: [push, pull_request]
+name: CI # nom affiché dans l'onglet « Actions »
+on: # QUAND le pipeline se déclenche
+    push:
+        branches: [master] # à chaque push sur master
+    pull_request:
+        branches: [master] # à chaque Pull Request visant master
+    workflow_dispatch: # + bouton « Run workflow » (lancement manuel)
 jobs:
-    test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-python@v5
-              with:
-                python-version: '3.11'
-            - run: pip install -r requirements.txt
-            - run: pytest tests/ -v
+ # ---------------------------------------------------------------- job 1 : intégration continue 
+ test:
+    name: Lint et tests
+    runs-on: ubuntu-latest # machine virtuelle neuve fournie par GitHub
+    steps:
+        - name: Récupérer le code
+          uses: actions/checkout@v4 # clone le dépôt dans la machine virtuelle
+        - name: Installer Python 3.11
+          uses: actions/setup-python@v5
+          with:
+            python-version: '3.11' # entre guillemets ! (sinon 3.10 serait lu 3.1)
+            cache: pip # réutilise les paquets d'une exécution à l'autre
+        - name: Installer les dépendances
+          run: pip install -r requirements.txt
+        - name: Analyse statique (flake8)
+          run: flake8 app/ tests/ --max-line-length=120
+        - name: Tests unitaires et d'intégration
+          run: pytest tests/ -v --cov=app --cov-report=term-missing
+ # ---------------------------------------------------------------- job 2 : déploiement continu 
+ deploy:
+    name: Déploiement staging
+    needs: test # ne démarre QUE si le job « test » a réussi
+    if: github.ref == 'refs/heads/master' # seulement sur master (jamais pour une Pull Request)
+    runs-on: ubuntu-latest
+    environment: staging # environnement visible dans GitHub (historique)
+    steps:
+        - uses: actions/checkout@v4
+        - name: Simuler un déploiement
+          run: |
+            echo "Déploiement de la version ${{ github.sha }} vers l'environnement de staging..."
+            echo "Auteur du commit : Hala "
+            echo "Déploiement terminé."
