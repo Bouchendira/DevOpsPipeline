@@ -11,7 +11,7 @@ VERSION = os.getenv("APP_VERSION", "1.0.0")  # fixée par le Dockerfile ou Kuber
 Base.metadata.create_all(bind=engine)  # crée la table au démarrage (suffisant pour un TP)
 app = FastAPI(title="TP DevOps — API Catalogue", version=VERSION)
 
-
+"""test test test"""
 class ProduitIn(BaseModel):
     """Données attendues pour créer un produit (validées automatiquement par FastAPI)."""
 
