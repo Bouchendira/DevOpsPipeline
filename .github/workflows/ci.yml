@@ -36,5 +36,5 @@ jobs:
         - name: Simuler un déploiement
           run: |
             echo "Déploiement de la version ${{ github.sha }} vers l'environnement de staging..."
-            echo "Auteur du commit : Hala "
+            echo "Auteur du commit : ${{ github.actor }}"
             echo "Déploiement terminé."
