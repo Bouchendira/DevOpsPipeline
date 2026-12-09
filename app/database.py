@@ -23,6 +23,7 @@ class Produit(Base):
     prix_ht = Column(Float, nullable=False)
     stock = Column(Integer, default=0)
 
+
 def get_session():
     """Fournit une session par requête HTTP et la ferme toujours à la fin (dépendance FastAPI)."""
     session = SessionLocal()
